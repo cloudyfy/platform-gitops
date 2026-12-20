@@ -1,0 +1,5 @@
+services:
+  shop:
+    image: docker.io/prab2528/shop
+    tag: latest
+    replicas: 1

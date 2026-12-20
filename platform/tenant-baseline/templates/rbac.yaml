@@ -1,0 +1,30 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: tenant-readonly
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/managed-by: platform-team
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "pods/log", "services", "configmaps", "events"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "replicasets", "statefulsets"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: tenant-readonly
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/managed-by: platform-team
+subjects:
+  - kind: Group
+    name: {{ .Values.rbac.group | quote }}
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: tenant-readonly

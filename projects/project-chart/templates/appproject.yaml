@@ -1,0 +1,14 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: {{ .Values.projectName | quote }}
+  namespace: argocd
+spec:
+  description: {{ .Values.description | quote }}
+  sourceRepos:
+    - {{ .Values.chartRepository | quote }}
+    - {{ .Values.gitopsRepository | quote }}
+  destinations:
+    - namespace: {{ .Values.namespacePattern | quote }}
+      server: {{ .Values.cluster | quote }}
+  clusterResourceWhitelist: []

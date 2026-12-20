@@ -1,0 +1,17 @@
+team: shop
+app: workloads
+cluster: https://kubernetes.default.svc
+autoSync: true
+chart:
+  repoURL: https://github.com/cloudyfy/platform-gitops.git
+  targetRevision: main
+  path: tenants/charts/shop-service
+
+environments:
+  dev:
+    namespace: shop-dev
+    valuesFile: tenants/values/shop-dev.yaml
+
+  stg:
+    namespace: shop-stg
+    valuesFile: tenants/values/shop-stg.yaml

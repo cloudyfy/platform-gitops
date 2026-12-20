@@ -1,0 +1,49 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: tenants
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - matrix:
+        generators:
+          - git:
+              repoURL: https://github.com/cloudyfy/platform-gitops.git
+              revision: main
+              files:
+                - path: "tenants/apps/*.yaml"
+          - list:
+              elements:
+                - environment: dev
+                - environment: stg
+  template:
+    metadata:
+      name: "{{ .team }}-{{ .app }}-{{ .environment }}"
+    spec:
+      project: "team-{{ .team }}"
+      sources:
+        - repoURL: "{{ .chart.repoURL }}"
+          targetRevision: "{{ .chart.targetRevision }}"
+          path: "{{ .chart.path }}"
+          helm:
+            valueFiles:
+              - '$values/{{ index (index .environments .environment) "valuesFile" }}'
+        - repoURL: https://github.com/cloudyfy/platform-gitops.git
+          targetRevision: main
+          ref: values
+      destination:
+        server: "{{ .cluster }}"
+        namespace: '{{ index (index .environments .environment) "namespace" }}'
+  templatePatch: |
+    spec:
+      syncPolicy:
+        syncOptions:
+          - CreateNamespace=true
+        {{- if .autoSync }}
+        automated:
+          prune: true
+          selfHeal: true
+        {{- end }}
+        

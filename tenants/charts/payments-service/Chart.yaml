@@ -1,0 +1,6 @@
+apiVersion: v2
+name: payments-service
+description: Simple Helm chart for the payments service
+version: 0.1.0
+appVersion: "1.0.0"
+type: application

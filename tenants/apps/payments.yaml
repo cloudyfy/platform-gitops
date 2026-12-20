@@ -1,0 +1,17 @@
+team: payments
+app: payments
+cluster: https://kubernetes.default.svc
+autoSync: true
+chart:
+  repoURL: https://github.com/cloudyfy/platform-gitops.git
+  targetRevision: main
+  path: tenants/charts/payments-service
+
+environments:
+  dev:
+    namespace: payments-dev
+    valuesFile: tenants/values/payments-dev.yaml
+
+  stg:
+    namespace: payments-stg
+    valuesFile: tenants/values/payments-stg.yaml

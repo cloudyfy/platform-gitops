@@ -1,0 +1,44 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: tenant-baselines
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - matrix:
+        generators:
+          - git:
+              repoURL: https://github.com/cloudyfy/platform-gitops.git
+              revision: main
+              files:
+                - path: "tenants/apps/*.yaml"
+          - list:
+              elements:
+                - environment: dev
+                - environment: stg
+  template:
+    metadata:
+      name: "{{ .team }}-{{ .environment }}-baseline"
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/cloudyfy/platform-gitops.git
+        targetRevision: main
+        path: platform/tenant-baseline
+        helm:
+          parameters:
+            - name: team
+              value: "{{ .team }}"
+            - name: rbac.group
+              value: "team-{{ .team }}"
+      destination:
+        server: "{{ .cluster }}"
+        namespace: '{{ index (index .environments .environment) "namespace" }}'
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true

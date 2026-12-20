@@ -1,0 +1,4 @@
+apiVersion: v2
+name: tenant-appproject
+description: Generates a team-scoped Argo CD AppProject
+version: 0.1.0

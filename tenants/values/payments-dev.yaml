@@ -1,0 +1,5 @@
+services:
+  payments:
+    image: docker.io/prab2528/payment
+    tag: latest
+    replicas: 1

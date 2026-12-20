@@ -1,0 +1,38 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: tenant-projects
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: https://github.com/cloudyfy/platform-gitops.git
+        revision: main
+        files:
+          - path: "tenants/apps/*.yaml"
+  template:
+    metadata:
+      name: "{{ .team }}-project"
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/cloudyfy/platform-gitops.git
+        targetRevision: main
+        path: projects/project-chart
+        helm:
+          values: |
+            projectName: team-{{ .team }}
+            description: Applications owned by the {{ .team }} team
+            gitopsRepository: https://github.com/cloudyfy/platform-gitops.git
+            chartRepository: {{ .chart.repoURL }}
+            cluster: {{ .cluster }}
+            namespacePattern: {{ .team }}-*
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: argocd
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
